@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/frauddb}
+    username: ${DB_USER:app}
+    password: ${DB_PASS:app}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          lob:
+            non_contextual_creation: true
+server:
+  port: 8080
+
+app:
+  kafka:
+    bootstrap: ${KAFKA_BOOTSTRAP:localhost:9092}
+    topic: transactions
+  model:
+    url: ${MODEL_URL:http://localhost:5000/predict}

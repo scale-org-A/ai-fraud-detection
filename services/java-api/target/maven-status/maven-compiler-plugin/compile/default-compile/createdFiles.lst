@@ -1,0 +1,10 @@
+com\fraud\model\TransactionEvent.class
+com\fraud\Application.class
+com\fraud\repo\ScoredEventRepo.class
+com\fraud\service\ScoringService.class
+com\fraud\kafka\TransactionConsumer.class
+com\fraud\web\ApiController.class
+com\fraud\config\KafkaConfig.class
+com\fraud\entity\ScoredEvent$ScoredEventBuilder.class
+com\fraud\service\ModelClient.class
+com\fraud\entity\ScoredEvent.class

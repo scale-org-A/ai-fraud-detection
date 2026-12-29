@@ -1,0 +1,92 @@
+version: "3.9"
+
+services:
+  # 🐘 PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: fraud-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: frauddb
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # 🦍 Zookeeper
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: fraud-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  # 🦜 Kafka Broker
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: fraud-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    depends_on:
+      - zookeeper
+
+  # 🐍 Python ML Model API
+  python-model:
+    build:
+      context: ./services/python-model
+    container_name: fraud-python-model
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./services/python-model:/app
+    environment:
+      - MODEL_PATH=/app/model.joblib
+    command: ["python", "serve.py"]
+    depends_on:
+      - kafka
+    restart: always   # ✅ Optional: auto-restart if it crashes due to missing model file
+
+  # ☕ Spring Boot Java API
+  java-api:
+    build:
+      context: ./services/java-api
+    container_name: fraud-java-api
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_URL=jdbc:postgresql://postgres:5432/frauddb
+      - DB_USER=app
+      - DB_PASS=app
+      - KAFKA_BOOTSTRAP=kafka:9092
+      - MODEL_URL=http://python-model:5000/predict
+      - app.model.url=http://python-model:5000/predict   # ✅ Required for Spring placeholder
+    depends_on:
+      - postgres
+      - kafka
+      - python-model
+    restart: on-failure   # ✅ Helpful for automatic recovery
+
+  # 🧾 Transaction Producer (optional testing)
+  producer:
+    build:
+      context: ./services/producer
+    container_name: fraud-producer
+    command: ["python", "produce.py"]
+    environment:
+      - KAFKA_BOOTSTRAP=kafka:9092
+      - KAFKA_TOPIC=transactions
+    depends_on:
+      - kafka
+
+volumes:
+  postgres_data:

@@ -1,0 +1,9 @@
+C:\Users\indra\Downloads\ai-fraud-detection\services\java-api\src\main\java\com\fraud\Application.java
+C:\Users\indra\Downloads\ai-fraud-detection\services\java-api\src\main\java\com\fraud\repo\ScoredEventRepo.java
+C:\Users\indra\Downloads\ai-fraud-detection\services\java-api\src\main\java\com\fraud\service\ModelClient.java
+C:\Users\indra\Downloads\ai-fraud-detection\services\java-api\src\main\java\com\fraud\web\ApiController.java
+C:\Users\indra\Downloads\ai-fraud-detection\services\java-api\src\main\java\com\fraud\model\TransactionEvent.java
+C:\Users\indra\Downloads\ai-fraud-detection\services\java-api\src\main\java\com\fraud\entity\ScoredEvent.java
+C:\Users\indra\Downloads\ai-fraud-detection\services\java-api\src\main\java\com\fraud\kafka\TransactionConsumer.java
+C:\Users\indra\Downloads\ai-fraud-detection\services\java-api\src\main\java\com\fraud\config\KafkaConfig.java
+C:\Users\indra\Downloads\ai-fraud-detection\services\java-api\src\main\java\com\fraud\service\ScoringService.java
